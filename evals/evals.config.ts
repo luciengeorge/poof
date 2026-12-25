@@ -1,10 +1,10 @@
 import { defineEvalConfig } from "eve/evals";
 
-// Behavioral evals are fully deterministic (no `t.judge.*`), so no judge model is needed.
-// Run serially: each eval drives a real agent turn against the rate-limited demo APIs
-// (T212 ~1 req/5s), so concurrent runs would contend and flake. A full trading-cycle turn
-// (Opus + subagents + several API calls) is slow, hence the generous per-eval timeout.
+// Keep turns serial: the broker is fake in CI, but market data and model calls are live.
+// Eve waits ten minutes for the first or next model chunk (MODEL_OUTPUT_TIMEOUT_MS).
+// Leave five more minutes for work before the stall, a model retry and the rest of
+// the cycle. Chat cases keep their own four-minute limit.
 export default defineEvalConfig({
   maxConcurrency: 1,
-  timeoutMs: 240_000,
+  timeoutMs: 15 * 60_000,
 });
