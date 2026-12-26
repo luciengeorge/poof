@@ -1,7 +1,7 @@
 import { withAmbientReadOnly } from "../lib/ambient-permissions.ts";
 import { defineTool } from "eve/tools";
 import { z } from "zod";
-import { t212FromEnv } from "../lib/t212.ts";
+import { assertBrokerMode, t212FromEnv } from "../lib/t212.ts";
 import { evaluateAndExecute, type OrderExecClient, type Proposal } from "../lib/orders.ts";
 import { resolveLimits, isDryRun, type RiskState } from "../lib/state.ts";
 import { fxForCycle, type FxResolution } from "../lib/fx.ts";
@@ -258,12 +258,16 @@ export default withAmbientReadOnly("submit_orders", defineTool({
   approval: () => process.env.REQUIRE_APPROVAL === "true" && !isDryRun(),
   async execute({ proposals }) {
     const finnhub = finnhubFromEnv();
+    const client = t212FromEnv();
+    const dryRun = isDryRun();
+    const fx = await fxForCycle();
+    assertBrokerMode();
     return submitOrders(proposals, {
-      client: t212FromEnv(),
+      client,
       memory: memoryFromEnv(),
       env: tradingEnv(),
-      fx: await fxForCycle(),
-      dryRun: isDryRun(),
+      fx,
+      dryRun,
       resolveRiskState,
       resolvePrice: async (ticker) => {
         const symbol = t212TickerToFinnhubSymbol(ticker);

@@ -119,7 +119,13 @@ export class T212Client {
     this.env = cfg.env;
     this.base = HOSTS[cfg.env];
     this.auth = buildAuthHeader(cfg.apiKey, cfg.apiSecret);
-    this.fetchImpl = cfg.fetchImpl ?? fetch;
+    const send = cfg.fetchImpl ?? fetch;
+    // Coordination, FX resolution and backoff can all yield after client acquisition.
+    // Check at the physical boundary on every attempt, without another await.
+    this.fetchImpl = (input, init) => {
+      if (singleton?.client === this) assertBrokerMode();
+      return send(input, init);
+    };
   }
 
   lastRateLimit(): RateLimitInfo | null {
@@ -328,6 +334,10 @@ export function brokerModeChanged(): boolean {
   );
 }
 
+export function assertBrokerMode(): void {
+  if (brokerModeChanged()) throw new Error("Broker mode changed after initialization. Restart required.");
+}
+
 /** Test hook: forget the per-process client, so the next t212FromEnv() reads the env afresh. */
 export function resetT212Singleton(): void {
   singleton = null;
@@ -371,7 +381,7 @@ export function t212FromEnv(fetchImpl?: typeof fetch): T212Client {
   const env = tradingEnv();
   if (env !== "demo" && env !== "live") throw new Error("Invalid TRADING212_ENV");
   if (!fetchImpl && singleton) {
-    if (brokerModeChanged()) throw new Error("Broker mode changed after initialization. Restart required.");
+    assertBrokerMode();
     return singleton.client;
   }
   let client: T212Client;
