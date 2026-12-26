@@ -19,7 +19,7 @@ test("failure diagnostics distinguish unfinished tools, children and model runs 
     { type: "model.retried", data: { runId: secret, error: secret } },
     { type: secret, data: {} },
   ];
-  assert.deepEqual(failureDiagnostics(events), { callsRequested: 4, callsSettled: 1,
+  assert.deepEqual(failureDiagnostics(events), { lastCapability: "other", reviewerFailed: false, callsRequested: 4, callsSettled: 1,
     modelsRequested: 2, modelsStarted: 2, modelsRetried: 1, modelsSettled: 1, childrenOpened: 1,
     pendingTools: 1, pendingAgents: 1, pendingOtherCalls: 1, pendingModels: 1,
     pendingCapabilities: { red_team: 1, other: 2 } });
@@ -52,5 +52,26 @@ test("forced timeout reads the live buffer even when the session snapshot is emp
     assert.equal(JSON.parse(lines[0].slice(lines[0].indexOf("{"))).pendingModels, 1);
     assert.equal(await diagnoseTurn({ events: [], result: async () => "ok" }), "ok");
     assert.equal(lines.length, 1);
+  } finally { console.error = old; }
+});
+
+test("resolved failures distinguish a failed reviewer from a failure before delegation", async () => {
+  const lines: string[] = [];
+  const old = console.error;
+  console.error = (...args) => { lines.push(args.join(" ")); };
+  try {
+    for (const name of ["rubric_check", "red_team"]) {
+      const events = [
+        { type: "call.requested", data: { callId: "private", capability: { name } } },
+        { type: "call.settled", data: { callId: "private", outcome: name === "red_team" ? "failed" : "completed" } },
+        { type: "turn.settled", data: { outcome: "failed", error: "private" } },
+      ];
+      assert.equal(await diagnoseTurn({ events, result: async () => "failed" }), "failed");
+      const line = lines.pop()!;
+      assert.ok(!line.includes("private"));
+      const counts = JSON.parse(line.slice(line.indexOf("{")));
+      assert.equal(counts.lastCapability, name);
+      assert.equal(counts.reviewerFailed, name === "red_team");
+    }
   } finally { console.error = old; }
 });
