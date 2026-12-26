@@ -24,7 +24,7 @@ export default withAmbientReadOnly("rubric_check", defineTool({
   }),
   async execute(input) {
     const jev = jevFromEnv();
-    if (!jev) return { available: false, reason: "TYPESAFE_API_KEY is not set; send the thesis to red_team as before." };
+    if (!jev) return { available: false, reason: "Rubric scoring is not configured. Include this unavailable status in the risk review." };
     const nextEarnings =
       input.nextEarningsDate && typeof input.daysUntilEarnings === "number"
         ? { date: input.nextEarningsDate, daysUntil: input.daysUntilEarnings }
@@ -37,7 +37,7 @@ export default withAmbientReadOnly("rubric_check", defineTool({
       maxHoldDays: input.maxHoldDays,
       newsAgeHours: input.newsAgeHours,
     });
-    if (!result) return { available: false, reason: "Jev was unavailable; send the thesis to red_team as before." };
+    if (!result) return { available: false, reason: "Rubric scoring was unavailable. Include this unavailable status in the risk review." };
     return { available: true, ...result };
   },
 }));

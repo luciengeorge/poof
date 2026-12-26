@@ -8,7 +8,7 @@ import { fxForCycle } from "../lib/fx.ts";
 
 export default withAmbientReadOnly("get_account", defineTool({
   description:
-    "Read the live Trading 212 account. Returns accountValueGbp (the authoritative total account value in GBP), cashGbp (free cash), deployedGbp (value of holdings), and per-position GBP values. All figures are GBP. Call this before proposing trades so sizing is grounded in real buying power.",
+    "Read the configured broker account. Returns accountValueGbp (the authoritative total account value in GBP), cashGbp (free cash), deployedGbp (value of holdings), and per-position GBP values. All figures are GBP. Call this before proposing trades so sizing is grounded in the reported buying power.",
   inputSchema: z.object({}),
   async execute() {
     const client = t212FromEnv();

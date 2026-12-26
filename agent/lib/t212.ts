@@ -119,7 +119,13 @@ export class T212Client {
     this.env = cfg.env;
     this.base = HOSTS[cfg.env];
     this.auth = buildAuthHeader(cfg.apiKey, cfg.apiSecret);
-    this.fetchImpl = cfg.fetchImpl ?? fetch;
+    const send = cfg.fetchImpl ?? fetch;
+    // Coordination, FX resolution and backoff can all yield after client acquisition.
+    // Check at the physical boundary on every attempt, without another await.
+    this.fetchImpl = (input, init) => {
+      if (singleton?.client === this) assertBrokerMode();
+      return send(input, init);
+    };
   }
 
   lastRateLimit(): RateLimitInfo | null {
@@ -154,6 +160,7 @@ export class T212Client {
         let responseHeaders: Headers | undefined;
         try {
           return await coordinatedBrokerRequest<T>({ env: this.env, method, path, body,
+            modeChanged: () => singleton?.client === this && brokerModeChanged(),
             send: async signal => {
               // Invalidate before every write attempt, including unknown outcomes.
               if (method !== "GET") { this.cashCache = null; this.portfolioCache = null; this.snapshotCache = null; }
@@ -316,7 +323,21 @@ export class T212Client {
 // shares the same client, and thus the same getCash/getPortfolio cache. Only memoized for
 // the default (no injected fetchImpl) path; callers that pass a fetchImpl (tests) always get
 // a fresh client.
-let singleton: T212Client | null = null;
+let singleton: { client: T212Client; env: T212Env; fake: boolean; dryRun: boolean } | null = null;
+
+// Changing brokers mid-cycle could mix snapshots and orders across accounts.
+// Both the model instructions and the tool factory must fail closed until restart.
+export function brokerModeChanged(): boolean {
+  return singleton !== null && (
+    singleton.env !== tradingEnv() ||
+    singleton.fake !== (process.env.BROKER_FAKE === "true") ||
+    singleton.dryRun !== isDryRun()
+  );
+}
+
+export function assertBrokerMode(): void {
+  if (brokerModeChanged()) throw new Error("Broker mode changed after initialization. Restart required.");
+}
 
 /** Test hook: forget the per-process client, so the next t212FromEnv() reads the env afresh. */
 export function resetT212Singleton(): void {
@@ -358,7 +379,12 @@ export function t212FromEnv(fetchImpl?: typeof fetch): T212Client {
         "balance reach non-demo risk state or reconcile non-demo positions.",
     );
   }
-  if (!fetchImpl && singleton) return singleton;
+  const env = tradingEnv();
+  if (env !== "demo" && env !== "live") throw new Error("Invalid TRADING212_ENV");
+  if (!fetchImpl && singleton) {
+    assertBrokerMode();
+    return singleton.client;
+  }
   let client: T212Client;
   if (useFake) {
     // Demo host, forced rather than read, so even a URL the fake ignores is never live.
@@ -373,7 +399,6 @@ export function t212FromEnv(fetchImpl?: typeof fetch): T212Client {
     // Accept either name: TRADING212_API_SECRET (docs) or TRADING212_SECRET_KEY.
     const apiSecret =
       process.env.TRADING212_API_SECRET ?? process.env.TRADING212_SECRET_KEY;
-    const env = (process.env.TRADING212_ENV ?? "demo") as T212Env;
     if (!apiKey || !apiSecret) {
       throw new Error(
         "TRADING212_API_KEY and TRADING212_API_SECRET (or TRADING212_SECRET_KEY) must be set",
@@ -381,6 +406,6 @@ export function t212FromEnv(fetchImpl?: typeof fetch): T212Client {
     }
     client = new T212Client({ apiKey, apiSecret, env, fetchImpl });
   }
-  if (!fetchImpl) singleton = client;
+  if (!fetchImpl) singleton = { client, env, fake: useFake, dryRun: isDryRun() };
   return client;
 }
