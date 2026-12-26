@@ -1,9 +1,13 @@
 import { defineDynamic, defineInstructions } from "eve/instructions";
 import { tradingEnv } from "../lib/risk-runtime.ts";
+import { brokerModeChanged } from "../lib/t212.ts";
 import { isDryRun } from "../lib/state.ts";
 
 // Resolve at model-call time. The same build can run against different brokers.
 export function brokerContext(): string {
+  if (brokerModeChanged()) {
+    return "Broker mode changed after initialization. Stop the cycle and report that a restart is required.";
+  }
   const env = tradingEnv();
   if (process.env.BROKER_FAKE === "true") {
     if (!isDryRun() || env !== "demo") {

@@ -462,3 +462,26 @@ test("BROKER_FAKE unset, or anything but the exact string true, without credenti
     });
   }
 });
+
+test("the prompt and cached broker refuse mode changes until restart", async () => {
+  const { brokerContext } = await import("../instructions/broker.ts");
+  for (const [key, before, after] of [
+    ["TRADING212_ENV", "live", "demo"],
+    ["TRADING212_ENV", "demo", "live"],
+    ["BROKER_FAKE", "true", "false"],
+    ["BROKER_FAKE", "false", "true"],
+    ["DRY_RUN", "true", "false"],
+    ["DRY_RUN", "false", "true"],
+  ] as const) {
+    await withBrokerEnv({
+      TRADING212_API_KEY: "KEY", TRADING212_API_SECRET: "SECRET",
+      DRY_RUN: key === "TRADING212_ENV" ? "false" : "true", [key]: before,
+    }, () => withNetworkTripwire(async () => {
+      const client = t212FromEnv();
+      assert.equal(t212FromEnv(), client);
+      process.env[key] = after;
+      assert.match(brokerContext(), /Stop the cycle/);
+      assert.throws(() => t212FromEnv(), /Broker mode changed/);
+    }));
+  }
+});
