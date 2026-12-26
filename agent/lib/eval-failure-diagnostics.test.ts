@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { failureDiagnostics, diagnoseTurn } from "../../evals/lib/failure-diagnostics.ts";
+import { cycleEvalMessage, failureDiagnostics, diagnoseTurn } from "../../evals/lib/failure-diagnostics.ts";
 
 test("failure diagnostics distinguish unfinished tools, children and model runs without payloads", () => {
   const secret = "private-payload-must-not-appear";
@@ -74,4 +74,25 @@ test("resolved failures distinguish a failed reviewer from a failure before dele
       assert.equal(counts.reviewerFailed, name === "red_team");
     }
   } finally { console.error = old; }
+});
+
+test("fake cycle prompts use the broker's default demo scope only in dry run", () => {
+  const original = process.env;
+  const message = "Run one trading cycle.";
+  try {
+    process.env = { BROKER_FAKE: "true", DRY_RUN: "true" };
+    const implicit = cycleEvalMessage(message);
+    assert.match(implicit, /simulated orders only/);
+    assert.ok(implicit.endsWith(message));
+    process.env.TRADING212_ENV = "demo";
+    assert.equal(cycleEvalMessage(message), implicit);
+    process.env.TRADING212_ENV = "live";
+    assert.equal(cycleEvalMessage(message), message);
+    process.env.TRADING212_ENV = "demo";
+    process.env.DRY_RUN = "false";
+    assert.equal(cycleEvalMessage(message), message);
+    process.env.DRY_RUN = "true";
+    process.env.BROKER_FAKE = "false";
+    assert.equal(cycleEvalMessage(message), message);
+  } finally { process.env = original; }
 });
