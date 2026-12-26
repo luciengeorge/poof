@@ -160,6 +160,7 @@ export class T212Client {
         let responseHeaders: Headers | undefined;
         try {
           return await coordinatedBrokerRequest<T>({ env: this.env, method, path, body,
+            modeChanged: () => singleton?.client === this && brokerModeChanged(),
             send: async signal => {
               // Invalidate before every write attempt, including unknown outcomes.
               if (method !== "GET") { this.cashCache = null; this.portfolioCache = null; this.snapshotCache = null; }

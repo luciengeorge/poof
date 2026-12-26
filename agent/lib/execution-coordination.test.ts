@@ -6,7 +6,7 @@ import { convexTest } from "convex-test";
 import { anyApi } from "convex/server";
 import { createExecutionStore } from "./execution-store.ts";
 import { runExecutionScope, withExecutionContext } from "./execution-context.ts";
-import { T212Client, T212Error } from "./t212.ts";
+import { T212Client, T212Error, resetT212Singleton, t212FromEnv } from "./t212.ts";
 import { Memory } from "./memory.ts";
 import ownerHook from "../hooks/execution-owner.ts";
 
@@ -256,6 +256,29 @@ test("physical transport sends nothing without verified ownership, including SEL
   process.env.DRY_RUN = "true";
   await assert.rejects(run(() => broker.placeMarketOrder({ ticker: write.ticker, quantity: -1 })), /DRY_RUN/);
   assert.equal(sends, 0);
+});
+
+test("a broker mode change during admission clears the write fence without sending", async t => {
+  const original = process.env;
+  process.env = { ...original, TRADING212_ENV: "demo", BROKER_FAKE: "false",
+    TRADING212_API_KEY: "test", TRADING212_API_SECRET: "test" };
+  const { run, store, db } = setup(t);
+  t.after(() => { resetT212Singleton(); process.env = original; });
+  const wire = t.mock.method(globalThis, "fetch", async () => body([]));
+  const broker = t212FromEnv();
+  const begin = store.begin;
+  store.begin = async args => {
+    const admission = await begin(args);
+    if (args.kind === "write") process.env.TRADING212_ENV = "live";
+    return admission;
+  };
+  await assert.rejects(run(() => broker.placeMarketOrder({ ticker: write.ticker, quantity: 1 })), /mode changed during admission/);
+  assert.equal(wire.mock.callCount(), 0);
+  assert.equal((await db.run(ctx => ctx.db.query("executionOperations").unique()))?.state, "not-sent");
+  assert.equal((await db.query(api.status, accountIdentity)).unresolvedWrite, false);
+  process.env.TRADING212_ENV = "demo";
+  assert.deepEqual(await run(() => broker.getPendingOrders(), "after-refusal"), []);
+  assert.equal(wire.mock.callCount(), 1);
 });
 
 test("ambiguous, malformed and acknowledged responses never replay POST or report completed bookkeeping", async t => {

@@ -26,7 +26,7 @@ function recoverEarlierFence(scope: ExecutionScope, get: BrokerGet): Promise<voi
 
 /** One physical attempt; no retry crosses this boundary without durable readmission. */
 export async function coordinatedBrokerRequest<T>(args: { env: T212Env; method: string; path: string; body?: unknown;
-  send: (signal: AbortSignal) => Promise<Response>; error: (status: number, text: string) => Error; get: BrokerGet }): Promise<T> {
+  modeChanged: () => boolean; send: (signal: AbortSignal) => Promise<Response>; error: (status: number, text: string) => Error; get: BrokerGet }): Promise<T> {
   const scope = executionScope();
   if (scope.identity.env !== args.env) throw new Error("Broker environment does not match execution owner");
   await recoverEarlierFence(scope, args.get);
@@ -45,6 +45,12 @@ export async function coordinatedBrokerRequest<T>(args: { env: T212Env; method: 
     scope.store.settle({ ...lease, operationId, outcome, ...extras });
   // Readmission can complete after a local pause. Recheck immediately before fetch;
   // an expired lease, cancellation or closed market cannot authorize a delayed send.
+  // A local refusal before dispatch is known not to have reached the broker.
+  // Keep it outside the catch that fences ambiguous network failures.
+  if (args.modeChanged() || (!read && isDryRun())) {
+    await settle(read ? "read-failed" : "not-sent");
+    throw new Error("Broker request not sent: broker mode changed during admission");
+  }
   if (scope.signal?.aborted || Date.now() >= leaseUntil || (!read && !executionSessionOpen(Date.now(), ticker, researchSession(researchDay(Date.now()))))) {
     await settle(read ? "read-failed" : "not-sent");
     throw new Error("Broker request not sent: admission expired, cancelled or market closed");
