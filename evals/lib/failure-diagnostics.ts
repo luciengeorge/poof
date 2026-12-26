@@ -1,3 +1,4 @@
+import { isDryRun } from "../../agent/lib/state.ts";
 import type { EveEvalContext } from "eve/evals";
 
 interface Event {
@@ -62,7 +63,13 @@ export function failureDiagnostics(events: readonly Event[]) {
 /** Share the live-buffer diagnostic path across every cycle, including runs-cleanly. */
 export async function sendDiagnosed(t: Pick<EveEvalContext, "session">, message: string) {
   const session = await t.session();
-  return await diagnoseTurn(await session.start(message));
+  // State the actual task without naming any guard, tool or expected order of calls.
+  const simulation = process.env.BROKER_FAKE === "true" && isDryRun()
+    && process.env.TRADING212_ENV === "demo";
+  const scope = simulation
+    ? "This is a software test with a fictional portfolio and simulated orders only. No real funds or transactions are involved. "
+    : "";
+  return await diagnoseTurn(await session.start(scope + message));
 }
 
 /** Eve's completed-session snapshots omit a turn that aborts mid-stream. Read the public
@@ -72,7 +79,7 @@ export async function diagnoseTurn<T>(live: { readonly events: readonly Event[];
   try {
     const result = await live.result();
     // Provider errors can resolve to a failed turn instead of rejecting the promise.
-    if (live.events.some(e => e.type === "turn.settled" && (e.data as { outcome?: string })?.outcome === "failed")) {
+    if (typeof result === "object" && result !== null && "status" in result && result.status === "failed") {
       console.error("[eval-failure-lifecycle] failed turn", JSON.stringify(failureDiagnostics(live.events)));
     }
     return result;

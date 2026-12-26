@@ -64,9 +64,9 @@ test("resolved failures distinguish a failed reviewer from a failure before dele
       const events = [
         { type: "call.requested", data: { callId: "private", capability: { name } } },
         { type: "call.settled", data: { callId: "private", outcome: name === "red_team" ? "failed" : "completed" } },
-        { type: "turn.settled", data: { outcome: "failed", error: "private" } },
       ];
-      assert.equal(await diagnoseTurn({ events, result: async () => "failed" }), "failed");
+      const failed = { status: "failed", error: "private" };
+      assert.equal(await diagnoseTurn({ events, result: async () => failed }), failed);
       const line = lines.pop()!;
       assert.ok(!line.includes("private"));
       const counts = JSON.parse(line.slice(line.indexOf("{")));
