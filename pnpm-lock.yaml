@@ -9,6 +9,11 @@ overrides:
 
 packageExtensionsChecksum: sha256-BFhBLA/f31bB0k2tXO+iMR5SW/1jSh3kajFaFo0OpeI=
 
+patchedDependencies:
+  eve@1.0.2:
+    hash: 92363aa877a09f23363ce61decc505d08aaa06fc3688d5a0cfe47ad6a96aaed2
+    path: patches/eve@1.0.2.patch
+
 importers:
 
   .:
@@ -18,7 +23,7 @@ importers:
         version: 0.3.2(convex@1.42.0)
       '@vercel/connect':
         specifier: 2.9.1
-        version: 2.9.1(ai@7.0.169(zod@4.4.3))(eve@1.0.2(ai@7.0.169(zod@4.4.3)))
+        version: 2.9.1(ai@7.0.169(zod@4.4.3))(eve@1.0.2(patch_hash=92363aa877a09f23363ce61decc505d08aaa06fc3688d5a0cfe47ad6a96aaed2)(ai@7.0.169(zod@4.4.3)))
       ai:
         specifier: ^7.0.169
         version: 7.0.169(zod@4.4.3)
@@ -33,7 +38,7 @@ importers:
         version: 3.2.0(date-fns@4.4.0)
       eve:
         specifier: 1.0.2
-        version: 1.0.2(ai@7.0.169(zod@4.4.3))
+        version: 1.0.2(patch_hash=92363aa877a09f23363ce61decc505d08aaa06fc3688d5a0cfe47ad6a96aaed2)(ai@7.0.169(zod@4.4.3))
       zod:
         specifier: 4.4.3
         version: 4.4.3
@@ -1047,12 +1052,12 @@ snapshots:
     dependencies:
       execa: 5.1.1
 
-  '@vercel/connect@2.9.1(ai@7.0.169(zod@4.4.3))(eve@1.0.2(ai@7.0.169(zod@4.4.3)))':
+  '@vercel/connect@2.9.1(ai@7.0.169(zod@4.4.3))(eve@1.0.2(patch_hash=92363aa877a09f23363ce61decc505d08aaa06fc3688d5a0cfe47ad6a96aaed2)(ai@7.0.169(zod@4.4.3)))':
     dependencies:
       '@vercel/oidc': 4.0.8
     optionalDependencies:
       ai: 7.0.169(zod@4.4.3)
-      eve: 1.0.2(ai@7.0.169(zod@4.4.3))
+      eve: 1.0.2(patch_hash=92363aa877a09f23363ce61decc505d08aaa06fc3688d5a0cfe47ad6a96aaed2)(ai@7.0.169(zod@4.4.3))
 
   '@vercel/oidc@3.2.0': {}
 
@@ -1134,7 +1139,7 @@ snapshots:
       '@esbuild/win32-ia32': 0.27.0
       '@esbuild/win32-x64': 0.27.0
 
-  eve@1.0.2(ai@7.0.169(zod@4.4.3)):
+  eve@1.0.2(patch_hash=92363aa877a09f23363ce61decc505d08aaa06fc3688d5a0cfe47ad6a96aaed2)(ai@7.0.169(zod@4.4.3)):
     dependencies:
       ai: 7.0.169(zod@4.4.3)
       nitro: 3.0.261103-rc

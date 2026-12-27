@@ -7,3 +7,6 @@ packageExtensions:
   "eve@>=0.6.0-beta.13 <=0.7.0":
     dependencies:
       oxc-parser: 0.134.0
+# Keep Eve's generated status page and copy command usable on narrow screens.
+patchedDependencies:
+  eve@1.0.2: patches/eve@1.0.2.patch

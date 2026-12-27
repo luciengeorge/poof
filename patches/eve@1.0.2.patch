@@ -1,0 +1,29 @@
+diff --git a/dist/src/internal/nitro/routes/index.js b/dist/src/internal/nitro/routes/index.js
+--- a/dist/src/internal/nitro/routes/index.js
++++ b/dist/src/internal/nitro/routes/index.js
+@@ -45,6 +45,7 @@
+     -moz-osx-font-smoothing: grayscale;
+     text-rendering: optimizeLegibility;
+     display: grid;
++    grid-template-columns: minmax(0, 1fr);
+     place-items: center;
+     padding: 2rem;
+   }
+@@ -164,6 +165,17 @@
+     overflow-x: auto;
+     /* Keep the command horizontally scrollable but hide the scrollbar chrome. */
+     scrollbar-width: none;
++  }
++  @media (max-width: 32rem) {
++    body { padding: 1.25rem; }
++    .lede {
++      display: grid;
++      grid-template-columns: 1fr auto;
++      row-gap: 0.25rem;
++    }
++    .lede-divider { display: none; }
++    .lede > span:last-of-type { grid-column: 1 / -1; grid-row: 2; }
++    .terminal-cmd { white-space: normal; overflow-wrap: anywhere; }
+   }
+   .terminal-cmd::-webkit-scrollbar { display: none; }
+   .terminal-copy {
