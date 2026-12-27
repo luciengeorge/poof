@@ -1,0 +1,63 @@
+name: Lighthouse
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lighthouse-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    name: Compare mobile and desktop
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: luciengeorge/dotfiles
+          ref: 39a1c3fe85477bfab45d63f2349a9a3ba735c5ca
+          path: tools
+          sparse-checkout: home/dot_codex/skills/lighthouse/scripts
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+        with:
+          version: 10.26.0
+      - name: Install pinned audit tools
+        working-directory: tools/home/dot_codex/skills/lighthouse/scripts
+        run: npm ci --no-audit --ignore-scripts
+      - name: Install application dependencies
+        run: |
+          for revision in base candidate; do
+            (cd "$revision" && pnpm install --frozen-lockfile)
+          done
+      - name: Render only the installed public template with invented data
+        run: |
+          for revision in base candidate; do
+            (cd "$revision" && node --test ../candidate/scripts/lighthouse.test.mjs)
+          done
+      - name: Measure both revisions with only loopback networking
+        env:
+          STRICT: ${{ startsWith(github.head_ref, 'perf/') && '--strict' || '' }}
+        run: |
+          # Drop privileges before starting either build. Never start a live backend.
+          sudo -n /usr/bin/unshare --net /bin/bash -ec '
+            /usr/sbin/ip link set lo up
+            exec /usr/bin/setpriv --reuid="$1" --regid="$2" --init-groups --no-new-privs \
+              /usr/bin/env -i PATH="$3":/usr/local/bin:/usr/bin:/bin HOME="$4" GITHUB_STEP_SUMMARY="$5" \
+              /bin/bash tools/home/dot_codex/skills/lighthouse/scripts/run-ci.sh "$6" "$7" "$8"
+          ' -- "$(id -u)" "$(id -g)" "$(dirname "$(command -v node)")" "$HOME" "$GITHUB_STEP_SUMMARY" '/' 'main .status' "$STRICT"
