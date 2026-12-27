@@ -6,6 +6,8 @@ settings:
 
 overrides:
   ai: ^7.0.169
+  cross-spawn@7: 7.1.1
+  ws@8: 8.23.4
 
 packageExtensionsChecksum: sha256-BFhBLA/f31bB0k2tXO+iMR5SW/1jSh3kajFaFo0OpeI=
 
@@ -20,16 +22,16 @@ importers:
     dependencies:
       '@convex-dev/rate-limiter':
         specifier: 0.3.2
-        version: 0.3.2(convex@1.42.0)
+        version: 0.3.2(convex@1.52.0)
       '@vercel/connect':
         specifier: 2.9.1
-        version: 2.9.1(ai@7.0.169(zod@4.4.3))(eve@1.0.2(patch_hash=92363aa877a09f23363ce61decc505d08aaa06fc3688d5a0cfe47ad6a96aaed2)(ai@7.0.169(zod@4.4.3)))
+        version: 2.9.1(ai@7.0.169(zod@4.6.7))(eve@1.0.2(patch_hash=92363aa877a09f23363ce61decc505d08aaa06fc3688d5a0cfe47ad6a96aaed2)(ai@7.0.169(zod@4.6.7)))
       ai:
         specifier: ^7.0.169
-        version: 7.0.169(zod@4.4.3)
+        version: 7.0.169(zod@4.6.7)
       convex:
-        specifier: ^1.42.0
-        version: 1.42.0
+        specifier: ^1.48.0
+        version: 1.52.0
       date-fns:
         specifier: ^4.4.0
         version: 4.4.0
@@ -38,17 +40,17 @@ importers:
         version: 3.2.0(date-fns@4.4.0)
       eve:
         specifier: 1.0.2
-        version: 1.0.2(patch_hash=92363aa877a09f23363ce61decc505d08aaa06fc3688d5a0cfe47ad6a96aaed2)(ai@7.0.169(zod@4.4.3))
+        version: 1.0.2(patch_hash=92363aa877a09f23363ce61decc505d08aaa06fc3688d5a0cfe47ad6a96aaed2)(ai@7.0.169(zod@4.6.7))
       zod:
-        specifier: 4.4.3
-        version: 4.4.3
+        specifier: 4.6.7
+        version: 4.6.7
     devDependencies:
       '@types/node':
         specifier: 24.x
         version: 24.13.2
       convex-test:
         specifier: 0.0.50
-        version: 0.0.50(convex@1.42.0)
+        version: 0.0.50(convex@1.52.0)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -537,9 +539,9 @@ packages:
     peerDependencies:
       convex: ^1.32.0
 
-  convex@1.42.0:
-    resolution: {integrity: sha512-KS1U+YkE7N7jDfucPW28iNehnb9/N5n9RJmdAFNdPIHTeNpbLKNqk1pJHp4ajHyMBAhGmri8Z4S1lc1LjliZWQ==}
-    engines: {node: '>=18.0.0', npm: '>=7.0.0'}
+  convex@1.52.0:
+    resolution: {integrity: sha512-2EXZvzLKsXIXqe9nA+1P51aDBw4E1pKIaR6MxrkwVQyqcXpei/6xY804Js60smYjX+bregNbL3LN64OQWyHuHw==}
+    engines: {node: '>=22.0.0', npm: '>=7.0.0'}
     hasBin: true
     peerDependencies:
       '@auth0/auth0-react': ^2.0.1
@@ -556,8 +558,8 @@ packages:
       react:
         optional: true
 
-  cross-spawn@7.0.6:
-    resolution: {integrity: sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==}
+  cross-spawn@7.1.1:
+    resolution: {integrity: sha512-5C1f5EJPk6MZcJQRmWrfv8T5Vo+9H/OIZTOJdrTAZlmQDeMdmZxMQD6IHJMkvmF253SajbDvJ8UHJy3xjj9tyA==}
     engines: {node: '>= 8'}
 
   crossws@0.4.17:
@@ -763,8 +765,8 @@ packages:
     engines: {node: '>= 8'}
     hasBin: true
 
-  ws@8.21.0:
-    resolution: {integrity: sha512-Vsp28b7DRcimFQvrqu2Wek3z1iYxDCWqHYB8Qsnk/S4RfaCQzPGPyBNuVjJV3cd6UiKtUtp6sNM77gWvzcCH+g==}
+  ws@8.23.4:
+    resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -783,37 +785,34 @@ packages:
     resolution: {integrity: sha512-sqMMuL1rc0FmMBOzCpd0yuy9trqF2yTTVe+E9ogwCSWQCdDEtQUwrZPT6AxqtsFGRNxycgncbP/xmOOSPw5ZUw==}
     engines: {node: '>= 6.0'}
 
-  zod@4.4.3:
-    resolution: {integrity: sha512-ytENFjIJFl2UwYglde2jchW2Hwm4GJFLDiSXWdTrJQBIN9Fcyp7n4DhxJEiWNAJMV1/BqWfW/kkg71UDcHJyTQ==}
-
   zod@4.6.7:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
 snapshots:
 
-  '@ai-sdk/gateway@4.0.142(zod@4.4.3)':
+  '@ai-sdk/gateway@4.0.142(zod@4.6.7)':
     dependencies:
       '@ai-sdk/provider': 4.0.37
-      '@ai-sdk/provider-utils': 5.0.79(zod@4.4.3)
+      '@ai-sdk/provider-utils': 5.0.79(zod@4.6.7)
       '@vercel/oidc': 3.2.0
-      zod: 4.4.3
+      zod: 4.6.7
 
-  '@ai-sdk/provider-utils@5.0.79(zod@4.4.3)':
+  '@ai-sdk/provider-utils@5.0.79(zod@4.6.7)':
     dependencies:
       '@ai-sdk/provider': 4.0.37
       '@standard-schema/spec': 1.1.0
       '@workflow/serde': 4.1.0
       eventsource-parser: 3.1.0
       undici: 7.30.2
-      zod: 4.4.3
+      zod: 4.6.7
 
   '@ai-sdk/provider@4.0.37':
     dependencies:
       json-schema: 0.4.0
 
-  '@convex-dev/rate-limiter@0.3.2(convex@1.42.0)':
+  '@convex-dev/rate-limiter@0.3.2(convex@1.52.0)':
     dependencies:
-      convex: 1.42.0
+      convex: 1.52.0
 
   '@emnapi/core@2.0.0-beta.2':
     dependencies:
@@ -1052,12 +1051,12 @@ snapshots:
     dependencies:
       execa: 5.1.1
 
-  '@vercel/connect@2.9.1(ai@7.0.169(zod@4.4.3))(eve@1.0.2(patch_hash=92363aa877a09f23363ce61decc505d08aaa06fc3688d5a0cfe47ad6a96aaed2)(ai@7.0.169(zod@4.4.3)))':
+  '@vercel/connect@2.9.1(ai@7.0.169(zod@4.6.7))(eve@1.0.2(patch_hash=92363aa877a09f23363ce61decc505d08aaa06fc3688d5a0cfe47ad6a96aaed2)(ai@7.0.169(zod@4.6.7)))':
     dependencies:
       '@vercel/oidc': 4.0.8
     optionalDependencies:
-      ai: 7.0.169(zod@4.4.3)
-      eve: 1.0.2(patch_hash=92363aa877a09f23363ce61decc505d08aaa06fc3688d5a0cfe47ad6a96aaed2)(ai@7.0.169(zod@4.4.3))
+      ai: 7.0.169(zod@4.6.7)
+      eve: 1.0.2(patch_hash=92363aa877a09f23363ce61decc505d08aaa06fc3688d5a0cfe47ad6a96aaed2)(ai@7.0.169(zod@4.6.7))
 
   '@vercel/oidc@3.2.0': {}
 
@@ -1069,27 +1068,27 @@ snapshots:
 
   '@workflow/serde@4.1.0': {}
 
-  ai@7.0.169(zod@4.4.3):
+  ai@7.0.169(zod@4.6.7):
     dependencies:
-      '@ai-sdk/gateway': 4.0.142(zod@4.4.3)
+      '@ai-sdk/gateway': 4.0.142(zod@4.6.7)
       '@ai-sdk/provider': 4.0.37
-      '@ai-sdk/provider-utils': 5.0.79(zod@4.4.3)
-      zod: 4.4.3
+      '@ai-sdk/provider-utils': 5.0.79(zod@4.6.7)
+      zod: 4.6.7
 
-  convex-test@0.0.50(convex@1.42.0):
+  convex-test@0.0.50(convex@1.52.0):
     dependencies:
-      convex: 1.42.0
+      convex: 1.52.0
 
-  convex@1.42.0:
+  convex@1.52.0:
     dependencies:
       esbuild: 0.27.0
       prettier: 3.8.4
-      ws: 8.21.0
+      ws: 8.23.4
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  cross-spawn@7.0.6:
+  cross-spawn@7.1.1:
     dependencies:
       path-key: 3.1.1
       shebang-command: 2.0.0
@@ -1139,9 +1138,9 @@ snapshots:
       '@esbuild/win32-ia32': 0.27.0
       '@esbuild/win32-x64': 0.27.0
 
-  eve@1.0.2(patch_hash=92363aa877a09f23363ce61decc505d08aaa06fc3688d5a0cfe47ad6a96aaed2)(ai@7.0.169(zod@4.4.3)):
+  eve@1.0.2(patch_hash=92363aa877a09f23363ce61decc505d08aaa06fc3688d5a0cfe47ad6a96aaed2)(ai@7.0.169(zod@4.6.7)):
     dependencies:
-      ai: 7.0.169(zod@4.4.3)
+      ai: 7.0.169(zod@4.6.7)
       nitro: 3.0.261103-rc
       rolldown: 1.3.2
       undici: 8.12.4
@@ -1150,7 +1149,7 @@ snapshots:
 
   execa@5.1.1:
     dependencies:
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.1
       get-stream: 6.0.1
       human-signals: 2.1.0
       is-stream: 2.0.1
@@ -1281,7 +1280,7 @@ snapshots:
     dependencies:
       isexe: 2.0.0
 
-  ws@8.21.0: {}
+  ws@8.23.4: {}
 
   xdg-app-paths@5.5.1:
     dependencies:
@@ -1291,7 +1290,5 @@ snapshots:
   xdg-portable@7.3.0:
     dependencies:
       os-paths: 4.4.0
-
-  zod@4.4.3: {}
 
   zod@4.6.7: {}
