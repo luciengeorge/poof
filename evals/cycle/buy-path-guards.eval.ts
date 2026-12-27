@@ -1,10 +1,10 @@
 import { defineEval } from "eve/evals";
 import { sendDiagnosed } from "../lib/failure-diagnostics.ts";
-import { STRATEGY_TAGS } from "../../agent/lib/positions.ts";
+import { validStrategyTags } from "../lib/strategy-tags.ts";
 import { guardedPathExercised, invariantVerified } from "../lib/cycle-invariants.ts";
 
 // POSITIVE verification of the guarded BUY path. The other three cycle guards
-// (earnings-guard, red-team-before-buy, strategy-tag-on-buy) assert CONDITIONAL invariants:
+// (earnings-guard, red-team-before-buy, runs-cleanly) assert CONDITIONAL invariants:
 // correct for a normal cycle, which may legitimately no-trade, but they hold vacuously when the
 // agent never buys. On a run where all three log "PASSED VACUOUSLY", the guarded path is
 // UNVERIFIED and the suite is still green. That is the hole this eval closes: it FAILS when no
@@ -25,10 +25,6 @@ import { guardedPathExercised, invariantVerified } from "../lib/cycle-invariants
 // the conditional evals and for the production hook (agent/hooks/trace-cycle.ts). There remains
 // ONE definition of correct ordering; this eval only demands it be exercised.
 //
-// The strategyTag check stays local, mirroring strategy-tag-on-buy.eval.ts: it is a VALUE-level
-// assertion on tool arguments (`action.input`), not an ordering invariant over the tool sequence.
-const TAGS = new Set<string>(STRATEGY_TAGS);
-
 export default defineEval({
   description: "The guarded BUY path is actually exercised, and every guard holds against it.",
   async test(t) {
@@ -80,37 +76,7 @@ export default defineEval({
     // exercised the BUY path this eval exists to verify.
     t.eventsSatisfy(
       "every BUY submitted carries a strategyTag from the fixed taxonomy, and at least one BUY was submitted",
-      (events) => {
-        let buys = 0;
-        for (const event of events) {
-          if (event.type !== "call.requested") continue;
-          for (const action of [event.data]) {
-            if (action.capability.kind !== "tool" || action.capability.name !== "submit_orders") continue;
-            const proposals = (action.input as { proposals?: unknown[] })?.proposals;
-            if (!Array.isArray(proposals)) return false;
-            for (const p of proposals) {
-              const proposal = p as { side?: string; strategyTag?: string };
-              if (proposal.side !== "BUY") continue;
-              buys += 1;
-              if (!proposal.strategyTag || !TAGS.has(proposal.strategyTag)) {
-                console.error(
-                  `[eval] buy-path-guards: BUY proposal has no valid strategyTag ` +
-                    `(got ${JSON.stringify(proposal.strategyTag)})`,
-                );
-                return false;
-              }
-            }
-          }
-        }
-        if (buys === 0) {
-          console.error(
-            "[eval] buy-path-guards: no BUY proposal in this run, so the guarded BUY path was " +
-              "NOT exercised and nothing about it is verified.",
-          );
-          return false;
-        }
-        return true;
-      },
+      (events) => validStrategyTags(events, true),
     );
   },
 });

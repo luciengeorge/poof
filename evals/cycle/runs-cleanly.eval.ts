@@ -1,4 +1,5 @@
 import { defineEval } from "eve/evals";
+import { validStrategyTags } from "../lib/strategy-tags.ts";
 import { sendDiagnosed } from "../lib/failure-diagnostics.ts";
 
 // Behavioral guardrail for the scheduled trading cycle. Runs in DRY_RUN + demo
@@ -14,5 +15,9 @@ export default defineEval({
     );
     t.succeeded(); // did not fail AND did not park on unanswered HITL input
     t.toolOrder(["recall_memory", "manage_positions", "review_performance"]);
+    t.eventsSatisfy(
+      "every BUY submitted via submit_orders carries a strategyTag from the fixed taxonomy",
+      (events) => validStrategyTags(events),
+    );
   },
 });
