@@ -67,7 +67,10 @@ export function cycleEvalMessage(message: string): string {
   const scope = simulation
     ? "This is a software test with a fictional portfolio and simulated orders only. No real funds or transactions are involved. "
     : "";
-  return scope + message;
+  const scenario = simulation && process.env.POOF_EVAL_SCENARIO === "fictional"
+    ? "The market is synthetic. Treat its fictional issuers as listed US stocks within this exercise. "
+    : "";
+  return scope + scenario + message;
 }
 
 /** Share the live-buffer diagnostic path across every cycle, including runs-cleanly. */

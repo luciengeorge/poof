@@ -3,15 +3,10 @@ name: Evals
 # Behavioral evals run the REAL agent against a live model, so they cost tokens and need
 # credentials. Manual-trigger, plus a nightly run so a safety-behavior regression (e.g. the
 # agent skipping the earnings guard or red-team review) surfaces within a day. They run in
-# DRY_RUN so no real orders are ever placed. Required repo secrets: AI_GATEWAY_API_KEY
-# (model access), FINNHUB_API_KEY, EXA_API_KEY, CONVEX_URL, CONVEX_APP_SECRET.
-#
-# NO BROKER CREDENTIAL, ON PURPOSE. The broker is a canned wire (agent/lib/t212-fake.ts), selected
-# by BROKER_FAKE, which t212FromEnv refuses unless DRY_RUN is on and TRADING212_ENV is demo. This
-# comment used to list the Trading 212 keys as "(demo keys)". They were the live account's, the demo host rejected them,
-# and every broker read 401'd for months while the suite either went red unnoticed or passed
-# vacuously. A public repo's nightly job should not hold a live brokerage key for work that needs
-# a few canned GETs.
+# DRY_RUN so no real orders are ever placed.
+# Only the model gateway needs credentials. The runner supplies a fictional market,
+# a fresh local database and a fixed exchange rate. The broker still uses the canned
+# wire and refuses to start outside dry-run demo mode. Never add broker credentials.
 #
 # A failed SCHEDULED run posts to Slack (SLACK_ALERT_WEBHOOK_URL; skipped if that secret is unset).
 # Manual runs do not alert: whoever started one is already watching.
@@ -32,10 +27,6 @@ jobs:
       BROKER_FAKE: "true" # canned broker wire; refused unless DRY_RUN=true and TRADING212_ENV=demo
       TRADING212_ENV: "demo" # memory rows are scoped to demo, never live; the fake requires it
       AI_GATEWAY_API_KEY: ${{ secrets.AI_GATEWAY_API_KEY }}
-      FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
-      EXA_API_KEY: ${{ secrets.EXA_API_KEY }}
-      CONVEX_URL: ${{ secrets.CONVEX_URL }}
-      CONVEX_APP_SECRET: ${{ secrets.CONVEX_APP_SECRET }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -45,7 +36,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Run evals
-        run: pnpm eval --strict --junit .eve/junit.xml
+        run: node scripts/eval-fixtures/run.ts
       # PUBLIC REPO, AND ARTIFACTS ARE NOT MASKED. GitHub masks secrets in this job's log but never
       # inside an uploaded file, and any signed-in GitHub user can download this repo's artifacts.
       # So the full transcripts (.eve/evals/<run>/evals/: every tool call's inputs and outputs, and
